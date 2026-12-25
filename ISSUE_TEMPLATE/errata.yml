@@ -1,0 +1,18 @@
+name: 资料勘误 / 断链反馈
+description: 报告题目错误、答案勘误、损坏文件、破图或失效链接
+labels: ["documentation", "errata"]
+body:
+  - type: input
+    id: path
+    attributes:
+      label: 出错文件路径或链接
+      placeholder: 例如：线性代数/2024-2025试题.pdf 第 3 题
+    validations:
+      required: true
+  - type: textarea
+    id: detail
+    attributes:
+      label: 问题描述与建议修正
+      placeholder: 请尽量写明原内容、正确内容或核对依据
+    validations:
+      required: true

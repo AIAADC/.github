@@ -1,0 +1,50 @@
+name: Repository Hygiene Check
+
+on:
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check large files, archives, placeholders, local paths
+        run: |
+          python - <<'PY'
+          import os, re, sys, subprocess
+          errors = []
+          # Detect orphan gitlinks (mode 160000) without .gitmodules
+          gitmodules = os.path.exists(".gitmodules")
+          out = subprocess.check_output(["git", "ls-files", "-s"], text=True)
+          for line in out.splitlines():
+              mode, sha, stage_path = line.split(None, 2)
+              path = stage_path.split("\t", 1)[-1]
+              if mode == "160000" and not gitmodules:
+                  errors.append(f"Orphan gitlink (submodule without .gitmodules): {path}")
+          for root, dirs, files in os.walk("."):
+              if ".git" in dirs:
+                  dirs.remove(".git")
+              for fn in files:
+                  p = os.path.join(root, fn)
+                  rel = os.path.relpath(p, ".").replace("\\", "/")
+                  sz = os.path.getsize(p)
+                  if sz >= 25 * 1024 * 1024:
+                      errors.append(f"File >= 25 MiB (use Releases): {rel} ({sz/1024/1024:.1f} MiB)")
+                  if fn.lower().endswith((".rar", ".exe", ".msi")):
+                      errors.append(f"Disallowed archive/binary in git: {rel}")
+                  if fn.lower().endswith(".pdf") and sz < 1024:
+                      errors.append(f"Corrupt/tiny PDF (<1 KB): {rel} ({sz} B)")
+                  if fn.lower().endswith(".md") and sz < 500_000:
+                      with open(p, "r", encoding="utf-8", errors="ignore") as f:
+                          txt = f.read()
+                      if re.search(r"[A-Za-z]:\\Users\\", txt):
+                          errors.append(f"Hardcoded Windows user path in Markdown: {rel}")
+          if errors:
+              print("\n".join("ERROR: " + e for e in errors))
+              sys.exit(1)
+          print("All hygiene checks passed!")
+          PY

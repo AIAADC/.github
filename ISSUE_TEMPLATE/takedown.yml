@@ -1,0 +1,16 @@
+name: 版权 / 隐私下架申请
+description: 如您是原作者、授课教师或发现隐私信息，请通过此表单通知维护者处理
+labels: ["takedown", "priority"]
+body:
+  - type: input
+    id: path
+    attributes:
+      label: 涉及文件路径
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: 下架原因与联系核实方式（敏感信息请改发邮件 ninghan.wen@hust.edu.cn）
+    validations:
+      required: true

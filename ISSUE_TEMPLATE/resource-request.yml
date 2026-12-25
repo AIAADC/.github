@@ -1,0 +1,17 @@
+name: 资料补充 / 新建课程仓建议
+description: 申请补充缺失章节课件、往年真题答案，或建议新建独立课程仓
+labels: ["enhancement"]
+body:
+  - type: input
+    id: course
+    attributes:
+      label: 课程名称与年级/专业方向
+      placeholder: 例如：大二下 计算机组成原理（人工智能方向）
+    validations:
+      required: true
+  - type: textarea
+    id: detail
+    attributes:
+      label: 希望补充的内容
+    validations:
+      required: true
